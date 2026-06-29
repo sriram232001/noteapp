@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Note App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        #noteInput {
+            width: 60%;
+            height: 100px;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .notes-container {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .note {
+            background: white;
+            padding: 15px;
+            margin: 10px;
+            width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+            text-align: left;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background: red;
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📝 My Note App</h1>
+
+    <textarea id="noteInput" placeholder="Write your note here..."></textarea><br>
+    <button onclick="addNote()">Add Note</button>
+
+    <div class="notes-container" id="notesContainer"></div>
+
+    <script>
+        // Load saved notes when page opens
+        document.addEventListener("DOMContentLoaded", loadNotes);
+
+        function addNote() {
+            const input = document.getElementById("noteInput");
+            const noteText = input.value.trim();
+
+            if (noteText === "") {
+                alert("Please write a note!");
+                return;
+            }
+
+            let notes = JSON.parse(localStorage.getItem("notes")) || [];
+            notes.push(noteText);
+            localStorage.setItem("notes", JSON.stringify(notes));
+
+            input.value = "";
+            loadNotes();
+        }
+
+        function loadNotes() {
+            const container = document.getElementById("notesContainer");
+            container.innerHTML = "";
+
+            let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+            notes.forEach((note, index) => {
+                const noteDiv = document.createElement("div");
+                noteDiv.className = "note";
+                noteDiv.innerHTML = `
+                    ${note}
+                    <button class="delete-btn" onclick="deleteNote(${index})">×</button>
+                `;
+                container.appendChild(noteDiv);
+            });
+        }
+
+        function deleteNote(index) {
+            let notes = JSON.parse(localStorage.getItem("notes")) || [];
+            notes.splice(index, 1);
+            localStorage.setItem("notes", JSON.stringify(notes));
+            loadNotes();
+        }
+    </script>
+
+</body>
+</html>
